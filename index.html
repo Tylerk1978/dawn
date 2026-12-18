@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dawn</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Dawn">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#000000">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<style>
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{height:100%;background:#000}
+body{color:#f6e3d3;font-family:ui-rounded,"SF Pro Rounded",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:17px;line-height:1.4;-webkit-user-select:none;user-select:none;-webkit-text-size-adjust:100%}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:2px solid #ffb066;outline-offset:3px}
+
+#setup{min-height:100%;background:linear-gradient(#0b0710 0%,#1b0c17 55%,#4a1a14 100%) fixed;
+ padding:calc(env(safe-area-inset-top) + 20px) calc(env(safe-area-inset-right) + 24px) calc(env(safe-area-inset-bottom) + 20px) calc(env(safe-area-inset-left) + 24px)}
+.in{max-width:430px;margin:0 auto;display:flex;flex-direction:column;gap:24px}
+h1{font-size:20px;font-weight:600;color:#ffb47a}
+.lab{display:block;color:#d3b3a3}
+#time{display:block;width:100%;height:112px;margin-top:4px;border:0;background:none;font-size:92px;font-weight:300;line-height:112px;letter-spacing:-.02em;font-variant-numeric:tabular-nums;text-align:left;-webkit-appearance:none;appearance:none;color-scheme:dark;padding:0}
+#time::-webkit-date-and-time-value{text-align:left;margin:0}
+#time::-webkit-calendar-picker-indicator{display:none}
+#when{color:#d3b3a3}
+#strip{height:44px;border-radius:12px;border:1px solid #ffffff24}
+.ticks{display:flex;justify-content:space-between;margin-top:6px;color:#d3b3a3;font-size:15px;font-variant-numeric:tabular-nums}
+fieldset{border:0;padding:0;min-width:0}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
+.seg label{position:relative}
+.seg input{position:absolute;inset:0;opacity:0;width:100%;height:100%}
+.seg span{display:block;text-align:center;padding:11px 0;border-radius:12px;background:#ffffff12}
+.seg input:checked+span{background:#ffb47a;color:#2a0e08;font-weight:600}
+.seg input:focus-visible+span{outline:2px solid #fff;outline-offset:2px}
+.sw{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:44px}
+.sw input{-webkit-appearance:none;appearance:none;flex:none;width:52px;height:32px;border-radius:16px;background:#ffffff2e;position:relative;transition:background .2s}
+.sw input::after{content:"";position:absolute;left:3px;top:3px;width:26px;height:26px;border-radius:50%;background:#fff;transition:transform .2s}
+.sw input:checked{background:#e8793a}
+.sw input:checked::after{transform:translateX(20px)}
+.go{width:100%;padding:16px;border:0;border-radius:16px;background:#ffb47a;color:#2a0e08;font-weight:650;font-size:19px}
+.try{width:100%;padding:13px;margin-top:10px;border:0;background:none;color:#ffcfa8}
+details{border-top:1px solid #ffffff1f;padding-top:14px}
+summary{min-height:32px;cursor:pointer;color:#ffcfa8}
+ol{padding-left:22px;margin-top:8px;color:#e6cdbf}
+li{margin-bottom:8px}
+#ver{text-align:center;font-size:14px;color:#c39d8c}
+
+#night{position:fixed;inset:0;overflow:hidden;background:#000;touch-action:manipulation}
+#clock{position:absolute;left:50%;top:50%;font-size:min(24vw,34vh);font-weight:300;line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:#4a1009}
+#msg{position:absolute;left:24px;right:24px;top:calc(env(safe-area-inset-top) + 24px);text-align:center;color:#8a3a26}
+#stop{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 28px);transform:translateX(-50%);min-width:230px;padding:16px 28px;border-radius:18px;font-size:19px;font-weight:600;border:1px solid #6b2415;background:#140403;color:#b0492c}
+#night.day #stop{background:#2a0e08;color:#ffe9d6;border-color:#2a0e08}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main id="setup"><div class="in">
+ <h1>Dawn</h1>
+ <div>
+  <label class="lab" for="time">Svegliami alle</label>
+  <input id="time" type="time" value="07:00" required>
+  <p id="when"></p>
+ </div>
+ <div><div id="strip" role="img" aria-label="Colori dell'alba, dal buio al bianco caldo"></div>
+  <div class="ticks"><span id="t0"></span><span id="t1"></span></div></div>
+ <fieldset><legend class="lab">Durata dell'alba, in minuti</legend>
+  <div class="seg">
+   <label><input type="radio" name="d" value="15"><span>15</span></label>
+   <label><input type="radio" name="d" value="30" checked><span>30</span></label>
+   <label><input type="radio" name="d" value="45"><span>45</span></label>
+   <label><input type="radio" name="d" value="60"><span>60</span></label>
+  </div></fieldset>
+ <label class="sw"><span>Campane leggere all'ora della sveglia</span><input id="snd" type="checkbox" checked></label>
+ <div><button class="go" id="go">Buonanotte</button>
+ <button class="try" id="try">Prova l'alba in 1 minuto</button></div>
+ <details><summary>Prima di dormire</summary>
+  <ol>
+   <li>Collega il telefono al caricatore.</li>
+   <li>Porta la luminosità al massimo: di notte lo schermo resta comunque nero.</li>
+   <li>Disattiva la luminosità automatica in Impostazioni, Accessibilità, Schermo e dimensioni testo. Al buio abbasserebbe l'alba.</li>
+   <li>Attiva Non disturbare e tieni una sveglia di riserva nell'app Orologio.</li>
+   <li>Appoggia il telefono in orizzontale, con lo schermo verso di te. Non bloccarlo e non uscire da Dawn.</li>
+  </ol></details>
+ <p id="ver"></p>
+</div></main>
+
+<div id="night" hidden>
+ <p id="msg" role="status"></p>
+ <div id="clock"></div>
+ <button id="stop" hidden>Annulla la sveglia</button>
+</div>
+
+<script>
+"use strict";
+const VERSION="1.0";
+const $=id=>document.getElementById(id), MIN=60000;
+const HOLD=60*MIN, RING=10*MIN;           // luce piena per 60 min, campane per 10 min
+const store={get(k){try{return JSON.parse(localStorage.getItem("dawn."+k))}catch(e){return null}},
+ set(k,v){try{localStorage.setItem("dawn."+k,JSON.stringify(v))}catch(e){}},
+ del(k){try{localStorage.removeItem("dawn."+k)}catch(e){}}};
+
+/* Alba: [avanzamento, colore in alto, colore all'orizzonte] */
+const SKY=[[0,[0,0,0],[0,0,0]],[.08,[2,0,0],[20,2,0]],[.2,[12,1,4],[62,9,2]],[.4,[48,9,18],[142,37,8]],
+ [.6,[122,40,30],[222,97,30]],[.8,[216,122,70],[255,177,86]],[1,[255,236,208],[255,242,218]]];
+function sky(p){p=Math.min(1,Math.max(0,p));let i=1;while(SKY[i][0]<p)i++;
+ const a=SKY[i-1],b=SKY[i],f=(p-a[0])/(b[0]-a[0]);
+ return [1,2].map(k=>"rgb("+a[k].map((v,j)=>(v+(b[k][j]-v)*f).toFixed(2)).join(",")+")")}
+
+const hm=t=>{const d=new Date(t);return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")};
+const dur=()=>+document.querySelector("[name=d]:checked").value;
+function next(v){const[h,m]=v.split(":").map(Number),d=new Date();d.setHours(h,m,0,0);
+ if(d<=Date.now()){d.setDate(d.getDate()+1);d.setHours(h,m,0,0)}return d.getTime()}
+function plan(){const target=next($("time").value),start=Math.max(Date.now(),target-dur()*MIN);return{target,start}}
+function refresh(){
+ if(!$("time").value){$("when").textContent="Scegli un orario";$("go").disabled=true;return}
+ $("go").disabled=false;
+ const{target,start}=plan(),left=Math.round((target-Date.now())/MIN),late=target-start<dur()*MIN;
+ $("when").textContent=late?`Manca poco: l'alba durerà solo ${Math.max(1,left)} min`
+  :`Tra ${Math.floor(left/60)} h e ${left%60} min. La luce inizia alle ${hm(start)}`;
+ $("t0").textContent=hm(start);$("t1").textContent=hm(target)}
+function save(){store.set("prefs",{time:$("time").value,d:dur(),snd:$("snd").checked})}
+
+/* Schermo sempre acceso */
+let lock=null;
+async function awake(){
+ if(!run||document.visibilityState!=="visible")return;
+ if(lock&&!lock.released)return;
+ try{lock=await navigator.wakeLock.request("screen");if(!run)sleep()}
+ catch(e){lock=null;say("Non riesco a tenere acceso lo schermo. In Impostazioni, Schermo e luminosità, metti Blocco automatico su Mai.",20000)}}
+function sleep(){if(lock){lock.release().catch(()=>{});lock=null}}
+
+/* Campane */
+let ctx=null,out=null,bell=0,step=0;
+function audioOn(){try{
+ if(navigator.audioSession)navigator.audioSession.type="playback";
+ if(!ctx){ctx=new(window.AudioContext||window.webkitAudioContext)();out=ctx.createGain();out.connect(ctx.destination);
+  const s=ctx.createConstantSource?ctx.createConstantSource():null;       // silenzio continuo: tiene vivo l'audio
+  if(s){const g=ctx.createGain();g.gain.value=0;s.connect(g).connect(ctx.destination);s.start()}}
+ ctx.resume().catch(()=>{})}catch(e){ctx=null}}
+function chime(f,v){const t=ctx.currentTime+.05;
+ [[1,1,3.2],[2.01,.35,2],[3.98,.12,1]].forEach(([r,a,l])=>{const o=ctx.createOscillator(),g=ctx.createGain();
+  o.frequency.value=f*r;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v*a,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+l);
+  o.connect(g).connect(out);o.start(t);o.stop(t+l+.1)})}
+function ring(since){if(!ctx)return;if(ctx.state!=="running"){ctx.resume().catch(()=>{});return}
+ if(Date.now()-bell<1900)return;bell=Date.now();
+ chime([523.25,659.25,783.99,1046.5,783.99,659.25][step++%6],.06+.5*Math.min(1,since/(2*MIN)))}
+
+/* Notte e alba */
+let run=null,timer=0,hideT=0,msgT=0;
+function say(t,ms){$("msg").textContent=t;clearTimeout(msgT);msgT=setTimeout(()=>$("msg").textContent="",ms)}
+function begin(r){run=r;step=0;bell=0;if(!r.test)store.set("run",r);
+ $("setup").hidden=true;$("night").hidden=false;$("stop").hidden=true;window.scrollTo(0,0);
+ if(!r.test)say(`Sveglia alle ${hm(r.target)}. Tocca lo schermo per annullare.`,8000);
+ awake();clearInterval(timer);timer=setInterval(tick,r.test?100:1000);tick()}
+function end(){run=null;store.del("run");clearInterval(timer);clearTimeout(hideT);clearTimeout(msgT);$("msg").textContent="";
+ sleep();if(ctx){ctx.close().catch(()=>{});ctx=null}
+ $("night").hidden=true;$("setup").hidden=false;refresh()}
+function tick(){
+ if(!run)return;
+ const now=Date.now(),p=(now-run.start)/(run.target-run.start),since=now-run.target,n=$("night");
+ if(since>HOLD){end();return}
+ const c=sky(p);n.style.background=`linear-gradient(${c[0]},${c[1]})`;
+ const day=p>.5;n.classList.toggle("day",day);
+ $("clock").textContent=hm(now);$("clock").style.color=day?"#2a0c05":"rgb("+[[74,240],[16,160],[9,112]].map(([a,b])=>Math.round(a+(b-a)*Math.max(0,p)*2)).join(",")+")";
+ const k=Math.floor(now/MIN);                                             // si sposta ogni minuto, protegge l'OLED
+ $("clock").style.transform=`translate(calc(-50% + ${(k*7%11-5)*1.2}vw),calc(-60% + ${(k*5%9-4)*1.2}vh))`;
+ if(since>=0){$("stop").hidden=false;$("stop").textContent="Buongiorno";if(run.snd&&since<RING)ring(since)}}
+$("night").addEventListener("click",()=>{if(!run)return;awake();if(run.snd)audioOn();if(Date.now()>=run.target)return;
+ $("stop").textContent=run.test?"Ferma la prova":"Annulla la sveglia";$("stop").hidden=false;clearTimeout(hideT);
+ hideT=setTimeout(()=>{if(run&&Date.now()<run.target)$("stop").hidden=true},5000)});
+$("stop").addEventListener("click",e=>{e.stopPropagation();end()});
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"){awake();run?tick():refresh()}});
+
+$("go").onclick=()=>{save();if($("snd").checked)audioOn();begin({...plan(),snd:$("snd").checked})};
+$("try").onclick=()=>{save();if($("snd").checked)audioOn();const n=Date.now();begin({start:n,target:n+MIN,snd:$("snd").checked,test:true})};
+document.querySelectorAll("#setup input").forEach(i=>i.addEventListener("input",()=>{refresh();save()}));
+
+const pr=store.get("prefs");
+if(pr){if(/^\d\d:\d\d$/.test(pr.time))$("time").value=pr.time;const r=document.querySelector(`[name=d][value="${+pr.d}"]`);if(r)r.checked=true;$("snd").checked=pr.snd!==false}
+$("strip").style.background="linear-gradient(90deg,"+SKY.map(s=>`rgb(${s[2]}) ${s[0]*100}%`).join(",")+")";
+$("ver").textContent="Dawn, versione "+VERSION;
+refresh();setInterval(()=>{if(!run)refresh()},10000);
+const old=store.get("run");                                               // se iOS ricarica la pagina, riprende
+if(old&&old.target>old.start&&Date.now()<old.target+HOLD)begin(old);else store.del("run");
+if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script>
+</body>
+</html>
